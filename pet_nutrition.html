@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetVita - 프리미엄 반려동물 영양제</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #e0e5ec;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: #e0e5ec;
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 9px 9px 16px #a3b1c6, -9px -9px 16px #ffffff;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d5016;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        nav a {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: #4caf50;
+        }
+
+        .cart-icon {
+            cursor: pointer;
+            font-size: 20px;
+            position: relative;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: #e0e5ec;
+            padding: 80px 20px;
+            text-align: center;
+            color: #555;
+            margin-bottom: 60px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .hero p {
+            font-size: 18px;
+            opacity: 0.85;
+            margin-bottom: 30px;
+            color: #666;
+        }
+
+        .hero-btn {
+            background: #e0e5ec;
+            color: #555;
+            padding: 14px 40px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+            box-shadow: 5px 5px 10px #a3b1c6, -5px -5px 10px #ffffff;
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 7px 7px 14px #a3b1c6, -7px -7px 14px #ffffff;
+        }
+
+        /* Category Filter */
+        .category-filter {
+            max-width: 1200px;
+            margin: -30px auto 40px;
+            padding: 0 20px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .category-btn {
+            background: #e0e5ec;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #555;
+            box-shadow: 3px 3px 8px #a3b1c6, -3px -3px 8px #ffffff;
+        }
+
+        .category-btn:hover {
+            box-shadow: inset 3px 3px 8px #a3b1c6, inset -3px -3px 8px #ffffff;
+        }
+
+        .category-btn.active {
+            background: #e0e5ec;
+            color: #4caf50;
+            box-shadow: inset 5px 5px 10px #a3b1c6, inset -5px -5px 10px #ffffff;
+            font-weight: 700;
+        }
+
+        /* Products Section */
+        .products-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+
+        .products-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .products-header h2 {
+            font-size: 36px;
+            color: #333;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.5);
+        }
+
+        .products-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background: #e0e5ec;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            box-shadow: 8px 8px 16px #a3b1c6, -8px -8px 16px #ffffff;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 12px 12px 24px #a3b1c6, -12px -12px 24px #ffffff;
+        }
+
+        .product-image {
+            background: #e0e5ec;
+            height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            color: #666;
+            box-shadow: inset 5px 5px 10px #a3b1c6, inset -5px -5px 10px #ffffff;
+        }
+
+        .product-info {
+            padding: 25px;
+        }
+
+        .product-category {
+            color: #4caf50;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .product-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .product-desc {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .product-rating {
+            color: #ff9800;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #4caf50;
+        }
+
+        .add-to-cart-btn {
+            background: #e0e5ec;
+            color: #4caf50;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 4px 4px 8px #a3b1c6, -4px -4px 8px #ffffff;
+        }
+
+        .add-to-cart-btn:hover {
+            box-shadow: inset 4px 4px 8px #a3b1c6, inset -4px -4px 8px #ffffff;
+        }
+
+        /* Features */
+        .features {
+            background: #e0e5ec;
+            padding: 60px 20px;
+            margin: 60px 0;
+        }
+
+        .features-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            text-align: center;
+        }
+
+        .feature-item {
+            background: #e0e5ec;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 8px 8px 16px #a3b1c6, -8px -8px 16px #ffffff;
+            transition: all 0.3s;
+        }
+
+        .feature-item:hover {
+            box-shadow: 12px 12px 20px #a3b1c6, -12px -12px 20px #ffffff;
+        }
+
+        .feature-item h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .feature-item p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .feature-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        /* Footer */
+        footer {
+            background: #e0e5ec;
+            color: #333;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: inset 0 2px 5px #a3b1c6;
+        }
+
+        footer p {
+            opacity: 0.85;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content {
+            background: #e0e5ec;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 12px 12px 24px #a3b1c6, -12px -12px 24px #ffffff;
+        }
+
+        .close {
+            color: #666;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .close:hover {
+            color: #333;
+            transform: scale(1.2);
+        }
+
+        .modal h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 12px;
+            background: #e0e5ec;
+            color: #4caf50;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 16px;
+            box-shadow: 5px 5px 10px #a3b1c6, -5px -5px 10px #ffffff;
+            transition: all 0.3s;
+        }
+
+        .modal-btn:hover {
+            box-shadow: inset 5px 5px 10px #a3b1c6, inset -5px -5px 10px #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo">🐾 PetVita</div>
+            <nav>
+                <a href="#products">제품</a>
+                <a href="#about">소개</a>
+                <a href="#contact">문의</a>
+                <div class="cart-icon" onclick="openCart()">
+                    🛒
+                    <span class="cart-count" id="cartCount">0</span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>반려동물의 건강한 삶을 위하여</h1>
+        <p>프리미엄 천연 영양제로 우리 아이들의 건강을 지켜보세요</p>
+        <button class="hero-btn" onclick="scrollToProducts()">지금 둘러보기</button>
+    </section>
+
+    <!-- Category Filter -->
+    <div class="category-filter">
+        <button class="category-btn active" onclick="filterProducts('all')">전체</button>
+        <button class="category-btn" onclick="filterProducts('dog')">🐕 강아지</button>
+        <button class="category-btn" onclick="filterProducts('cat')">🐈 고양이</button>
+        <button class="category-btn" onclick="filterProducts('all-pet')">🦜 전체 반려동물</button>
+    </div>
+
+    <!-- Products Section -->
+    <section class="products-section" id="products">
+        <div class="products-header">
+            <h2>프리미엄 영양제</h2>
+            <p>엄선된 천연 성분으로 만든 최고급 반려동물 영양제</p>
+        </div>
+        <div class="products-grid" id="productsGrid">
+            <!-- Products will be inserted here -->
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features">
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="feature-icon">✅</div>
+                <h3>100% 천연 성분</h3>
+                <p>화학 첨가물 없이 순수 천연 재료만 사용</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">🔬</div>
+                <h3>과학적 검증</h3>
+                <p>수의학 박사의 공식 검증과 임상 시험 완료</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">🚚</div>
+                <h3>빠른 배송</h3>
+                <p>주문 후 24시간 이내 배송 시작</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">💯</div>
+                <h3>만족도 보장</h3>
+                <p>30일 이내 환불 보장</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <p>&copy; 2026 PetVita. 반려동물의 건강이 우리의 우선순위입니다.</p>
+        <p>문의: info@petvita.com | 전화: 1-800-PET-VITA</p>
+    </footer>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCart()">&times;</span>
+            <h2>🛒 장바구니</h2>
+            <div id="cartItems"></div>
+            <button class="modal-btn" onclick="checkout()">구매하기</button>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            {
+                id: 1,
+                name: '강아지 관절 영양제',
+                category: 'dog',
+                desc: '천연 글루코사민과 콘드로이틴 함유',
+                price: '₩35,000',
+                priceNum: 35000,
+                emoji: '🦴',
+                rating: '⭐⭐⭐⭐⭐ (234)'
+            },
+            {
+                id: 2,
+                name: '강아지 피부 건강 세트',
+                category: 'dog',
+                desc: '오메가-3와 생선유로 윤기나는 피모',
+                price: '₩42,000',
+                priceNum: 42000,
+                emoji: '✨',
+                rating: '⭐⭐⭐⭐⭐ (189)'
+            },
+            {
+                id: 3,
+                name: '강아지 소화 프로바이오틱',
+                category: 'dog',
+                desc: '유산균으로 장 건강 개선',
+                price: '₩28,000',
+                priceNum: 28000,
+                emoji: '🌱',
+                rating: '⭐⭐⭐⭐ (156)'
+            },
+            {
+                id: 4,
+                name: '강아지 요로 건강 세트',
+                category: 'dog',
+                desc: '크랜베리로 요로 건강 유지',
+                price: '₩38,000',
+                priceNum: 38000,
+                emoji: '💧',
+                rating: '⭐⭐⭐⭐⭐ (167)'
+            },
+            {
+                id: 5,
+                name: '고양이 모질 개선 영양제',
+                category: 'cat',
+                desc: '비오틴과 아연으로 윤기 있는 털',
+                price: '₩36,000',
+                priceNum: 36000,
+                emoji: '🧴',
+                rating: '⭐⭐⭐⭐⭐ (142)'
+            },
+            {
+                id: 6,
+                name: '고양이 신장 건강 프리미엄',
+                category: 'cat',
+                desc: '타우린으로 심장 건강 보호',
+                price: '₩45,000',
+                priceNum: 45000,
+                emoji: '❤️',
+                rating: '⭐⭐⭐⭐⭐ (201)'
+            },
+            {
+                id: 7,
+                name: '전반 면역력 부스터',
+                category: 'all-pet',
+                desc: '버섯과 홍삼으로 면역력 강화',
+                price: '₩32,000',
+                priceNum: 32000,
+                emoji: '🛡️',
+                rating: '⭐⭐⭐⭐⭐ (178)'
+            },
+            {
+                id: 8,
+                name: '뼈 건강 멀티 비타민',
+                category: 'all-pet',
+                desc: '칼슘과 비타민D로 튼튼한 뼈',
+                price: '₩40,000',
+                priceNum: 40000,
+                emoji: '💪',
+                rating: '⭐⭐⭐⭐ (134)'
+            }
+        ];
+
+        let cart = [];
+        let currentFilter = 'all';
+
+        function renderProducts(filter = 'all') {
+            const grid = document.getElementById('productsGrid');
+            const filtered = filter === 'all'
+                ? products
+                : products.filter(p => p.category === filter);
+
+            grid.innerHTML = filtered.map(product => `
+                <div class="product-card" onclick="openProduct(${product.id})">
+                    <div class="product-image">${product.emoji}</div>
+                    <div class="product-info">
+                        <div class="product-category">${getCategoryLabel(product.category)}</div>
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-desc">${product.desc}</div>
+                        <div class="product-rating">${product.rating}</div>
+                        <div class="product-footer">
+                            <div class="product-price">${product.price}</div>
+                            <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart(${product.id})">추가</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getCategoryLabel(category) {
+            const labels = {
+                'dog': '🐕 강아지용',
+                'cat': '🐈 고양이용',
+                'all-pet': '🦜 전체용'
+            };
+            return labels[category] || '전체';
+        }
+
+        function filterProducts(category) {
+            currentFilter = category;
+            renderProducts(category);
+
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            cart.push(product);
+            updateCartCount();
+            alert(`${product.name}이(가) 장바구니에 추가되었습니다!`);
+        }
+
+        function updateCartCount() {
+            document.getElementById('cartCount').textContent = cart.length;
+        }
+
+        function openCart() {
+            const modal = document.getElementById('cartModal');
+            const cartItems = document.getElementById('cartItems');
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="color: #666; padding: 20px 0;">장바구니가 비어있습니다.</p>';
+            } else {
+                const total = cart.reduce((sum, item) => sum + item.priceNum, 0);
+                cartItems.innerHTML = `
+                    <div style="max-height: 300px; overflow-y: auto;">
+                        ${cart.map((item, idx) => `
+                            <div style="padding: 10px 0; border-bottom: 1px solid #eee; display: flex; justify-content: space-between;">
+                                <div>
+                                    <strong>${item.name}</strong><br>
+                                    <small style="color: #666;">${item.price}</small>
+                                </div>
+                                <button onclick="removeFromCart(${idx})" style="background: #ff6b6b; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">제거</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="padding: 20px 0; border-top: 2px solid #eee; font-size: 20px; font-weight: bold; color: #2d5016;">
+                        합계: ₩${total.toLocaleString()}
+                    </div>
+                `;
+            }
+
+            modal.style.display = 'block';
+        }
+
+        function closeCart() {
+            document.getElementById('cartModal').style.display = 'none';
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartCount();
+            openCart();
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                alert('장바구니에 상품이 없습니다.');
+                return;
+            }
+            const total = cart.reduce((sum, item) => sum + item.priceNum, 0);
+            alert(`주문이 완료되었습니다!\n\n총액: ₩${total.toLocaleString()}\n\n감사합니다! 💚`);
+            cart = [];
+            updateCartCount();
+            closeCart();
+        }
+
+        function openProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            alert(`${product.name}\n\n${product.desc}\n\n가격: ${product.price}\n\n${product.rating}`);
+        }
+
+        function scrollToProducts() {
+            document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Initialize
+        renderProducts();
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('cartModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
