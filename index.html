@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스탑워치</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: #EDF6FB;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Nunito', sans-serif;
+            overflow: hidden;
+        }
+
+        .bg-circle { position: fixed; border-radius: 50%; pointer-events: none; }
+        .bg-circle.c1 { width: 340px; height: 340px; background: #C2E4F5; top: -80px; left: -80px; }
+        .bg-circle.c2 { width: 220px; height: 220px; background: #B8D8F0; bottom: -60px; right: -40px; }
+        .bg-circle.c3 { width: 120px; height: 120px; background: #D6EEFF; bottom: 80px; left: 30px; }
+
+        .character { margin-bottom: -14px; z-index: 2; }
+
+        /* ─── idle ─── */
+        .idle-anim #char-root { animation: float 2s ease-in-out infinite; }
+        .idle-anim #tail {
+            animation: tail-idle 1.6s ease-in-out infinite;
+            transform-box: fill-box; transform-origin: 15% 90%;
+        }
+
+        /* ─── running ─── */
+        .running-anim #char-root { animation: bounce 0.38s ease-in-out infinite; }
+        .running-anim #left-leg  { animation: leg-a  0.38s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 2%; }
+        .running-anim #right-leg { animation: leg-b  0.38s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 2%; }
+        .running-anim #left-arm  { animation: arm-a  0.38s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 2%; }
+        .running-anim #right-arm { animation: arm-b  0.38s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 2%; }
+        .running-anim #tail {
+            animation: tail-run 0.19s ease-in-out infinite;
+            transform-box: fill-box; transform-origin: 15% 90%;
+        }
+
+        @keyframes float   { 0%,100%{transform:translateY(0)}  50%{transform:translateY(-5px)} }
+        @keyframes bounce  { 0%,100%{transform:translateY(0)}  50%{transform:translateY(-8px)} }
+        @keyframes tail-idle { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(20deg)} }
+        @keyframes tail-run  { 0%,100%{transform:rotate(-6deg)} 50%{transform:rotate(34deg)} }
+        @keyframes leg-a  { 0%,100%{transform:rotate(-22deg)} 50%{transform:rotate(22deg)} }
+        @keyframes leg-b  { 0%,100%{transform:rotate(22deg)}  50%{transform:rotate(-22deg)} }
+        @keyframes arm-a  { 0%,100%{transform:rotate(28deg)}  50%{transform:rotate(-28deg)} }
+        @keyframes arm-b  { 0%,100%{transform:rotate(-28deg)} 50%{transform:rotate(28deg)} }
+
+        /* ─── card ─── */
+        .card {
+            background: #fff; border-radius: 32px;
+            padding: 36px 44px 40px; text-align: center;
+            box-shadow: 0 12px 40px rgba(77,184,224,0.18);
+            z-index: 1; min-width: 320px;
+        }
+        .label { font-size:13px; font-weight:700; color:#7DD3F0; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+        .time-display { display:flex; align-items:baseline; justify-content:center; gap:4px; margin-bottom:6px; }
+        .time-main { font-size:68px; font-weight:800; color:#2C4A5A; letter-spacing:-2px; font-variant-numeric:tabular-nums; line-height:1; }
+        .time-cs   { font-size:28px; font-weight:700; color:#7DD3F0; font-variant-numeric:tabular-nums; }
+        .controls  { display:flex; gap:14px; justify-content:center; margin-top:32px; }
+        .btn {
+            border:none; cursor:pointer; font-family:'Nunito',sans-serif;
+            font-weight:800; font-size:15px; border-radius:50px;
+            padding:14px 32px; transition:transform 0.1s, box-shadow 0.1s;
+        }
+        .btn:active { transform:scale(0.94)!important; box-shadow:none!important; }
+        .btn-start { background:#4DB8E0; color:#fff; box-shadow:0 6px 0 #2A95BE; }
+        .btn-start:hover { box-shadow:0 4px 0 #2A95BE; transform:translateY(2px); }
+        .btn-start.stop-mode { background:#FFCB77; box-shadow:0 6px 0 #D9A040; }
+        .btn-start.stop-mode:hover { box-shadow:0 4px 0 #D9A040; transform:translateY(2px); }
+        .btn-lap { background:#EAF6FB; color:#7DD3F0; box-shadow:0 6px 0 #B8DFF0; }
+        .btn-lap:hover { box-shadow:0 4px 0 #B8DFF0; transform:translateY(2px); }
+        .laps { margin-top:22px; max-height:160px; overflow-y:auto; }
+        .laps::-webkit-scrollbar { width:0; }
+        .lap-item { display:flex; justify-content:space-between; align-items:center; padding:9px 4px; border-bottom:1px dashed #C8E8F5; font-size:14px; }
+        .lap-item:first-child { border-top:1px dashed #C8E8F5; }
+        .lap-num  { font-weight:700; color:#7DD3F0; }
+        .lap-time { font-weight:700; color:#2C4A5A; font-variant-numeric:tabular-nums; }
+    </style>
+</head>
+<body>
+    <div class="bg-circle c1"></div>
+    <div class="bg-circle c2"></div>
+    <div class="bg-circle c3"></div>
+
+    <!-- SVG 강아지 캐릭터 -->
+    <div class="character idle-anim" id="character">
+      <svg viewBox="0 0 160 200" width="160" height="200"
+           xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
+        <g id="char-root">
+
+          <!-- 꼬리 -->
+          <path id="tail"
+            d="M115,124 C138,108 144,84 128,70"
+            stroke="#4DAFD0" stroke-width="14" stroke-linecap="round" fill="none"/>
+
+          <!-- 몸통 그림자 -->
+          <ellipse cx="80" cy="136" rx="36" ry="38" fill="#4DAFD0"/>
+          <!-- 몸통 -->
+          <ellipse cx="80" cy="132" rx="36" ry="38" fill="#7DD3F0"/>
+          <!-- 배 -->
+          <ellipse cx="80" cy="138" rx="22" ry="28" fill="#C5EAFA"/>
+
+          <!-- 왼팔 -->
+          <g id="left-arm">
+            <rect x="34" y="108" width="15" height="40" rx="7.5" fill="#7DD3F0"/>
+            <ellipse cx="41" cy="150" rx="11" ry="8" fill="#4DAFD0"/>
+          </g>
+          <!-- 오른팔 -->
+          <g id="right-arm">
+            <rect x="111" y="108" width="15" height="40" rx="7.5" fill="#7DD3F0"/>
+            <ellipse cx="119" cy="150" rx="11" ry="8" fill="#4DAFD0"/>
+          </g>
+
+          <!-- 왼다리 -->
+          <g id="left-leg">
+            <rect x="55" y="162" width="21" height="32" rx="10.5" fill="#7DD3F0"/>
+            <ellipse cx="65" cy="192" rx="17" ry="9" fill="#4DAFD0"/>
+          </g>
+          <!-- 오른다리 -->
+          <g id="right-leg">
+            <rect x="84" y="162" width="21" height="32" rx="10.5" fill="#7DD3F0"/>
+            <ellipse cx="95" cy="192" rx="17" ry="9" fill="#4DAFD0"/>
+          </g>
+
+          <!-- 왼쪽 귀 (플로피) - 유기적 path -->
+          <path d="M50,28 C34,42 26,64 32,84 C36,96 52,98 58,86 C64,74 60,46 50,28 Z"
+                fill="#4DAFD0"/>
+          <path d="M51,36 C38,50 33,67 38,82 C42,91 53,91 57,83 C61,73 58,51 51,36 Z"
+                fill="#6BCCE8" opacity="0.5"/>
+
+          <!-- 오른쪽 귀 (플로피) - 유기적 path -->
+          <path d="M110,28 C126,42 134,64 128,84 C124,96 108,98 102,86 C96,74 100,46 110,28 Z"
+                fill="#4DAFD0"/>
+          <path d="M109,36 C122,50 127,67 122,82 C118,91 107,91 103,83 C99,73 102,51 109,36 Z"
+                fill="#6BCCE8" opacity="0.5"/>
+
+          <!-- 머리 그림자 -->
+          <circle cx="80" cy="65" r="40" fill="#4DAFD0"/>
+          <!-- 머리 -->
+          <circle cx="80" cy="61" r="40" fill="#7DD3F0"/>
+
+          <!-- 볼 블러시 -->
+          <ellipse cx="50" cy="72" rx="13" ry="9" fill="#FFB3C8" opacity="0.6"/>
+          <ellipse cx="110" cy="72" rx="13" ry="9" fill="#FFB3C8" opacity="0.6"/>
+
+          <!-- 주둥이 -->
+          <ellipse cx="80" cy="79" rx="24" ry="16" fill="#D6F0FA"/>
+
+          <!-- 왼쪽 눈 -->
+          <circle cx="60" cy="54" r="11" fill="white"/>
+          <circle cx="62" cy="56" r="8"  fill="#1E1E1E"/>
+          <circle cx="65" cy="52" r="3.2" fill="white"/>
+          <circle cx="63" cy="59" r="1.5" fill="white" opacity="0.35"/>
+
+          <!-- 오른쪽 눈 -->
+          <circle cx="100" cy="54" r="11" fill="white"/>
+          <circle cx="102" cy="56" r="8"  fill="#1E1E1E"/>
+          <circle cx="105" cy="52" r="3.2" fill="white"/>
+          <circle cx="103" cy="59" r="1.5" fill="white" opacity="0.35"/>
+
+          <!-- 코 -->
+          <ellipse cx="80" cy="72" rx="10" ry="8" fill="#1E1E1E"/>
+          <!-- 콧날 하이라이트 -->
+          <ellipse cx="76" cy="70" rx="3.2" ry="2.2" fill="white" opacity="0.38"/>
+
+          <!-- 입 -->
+          <path d="M68,84 Q80,95 92,84"
+                stroke="#4A9FBA" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+
+        </g>
+      </svg>
+    </div>
+
+    <!-- 카드 -->
+    <div class="card">
+        <div class="label">Stopwatch</div>
+        <div class="time-display">
+            <div class="time-main" id="time">00:00:00</div>
+            <div class="time-cs"  id="ms">.00</div>
+        </div>
+        <div class="controls">
+            <button class="btn btn-lap"   id="lapReset">랩</button>
+            <button class="btn btn-start" id="startStop">시작 ▶</button>
+        </div>
+        <div class="laps" id="laps"></div>
+    </div>
+
+    <script>
+        let startTime = 0, elapsed = 0, isRunning = false, rafId = null;
+        let lapCount = 0, lastLapElapsed = 0;
+
+        const timeEl      = document.getElementById('time');
+        const msEl        = document.getElementById('ms');
+        const startBtn    = document.getElementById('startStop');
+        const lapResetBtn = document.getElementById('lapReset');
+        const lapsEl      = document.getElementById('laps');
+        const character   = document.getElementById('character');
+
+        function pad(n) { return String(n).padStart(2, '0'); }
+
+        function formatTime(ms) {
+            const h  = Math.floor(ms / 3600000);
+            const m  = Math.floor((ms % 3600000) / 60000);
+            const s  = Math.floor((ms % 60000) / 1000);
+            const cs = Math.floor((ms % 1000) / 10);
+            return { main: `${pad(h)}:${pad(m)}:${pad(s)}`, cs: `.${pad(cs)}` };
+        }
+
+        function render() {
+            const now = isRunning ? elapsed + (Date.now() - startTime) : elapsed;
+            const { main, cs } = formatTime(now);
+            timeEl.textContent = main;
+            msEl.textContent = cs;
+            if (isRunning) rafId = requestAnimationFrame(render);
+        }
+
+        startBtn.addEventListener('click', () => {
+            if (!isRunning) {
+                isRunning = true;
+                startTime = Date.now();
+                startBtn.textContent = '중지 ■';
+                startBtn.classList.add('stop-mode');
+                lapResetBtn.textContent = '랩';
+                character.classList.remove('idle-anim');
+                character.classList.add('running-anim');
+                rafId = requestAnimationFrame(render);
+            } else {
+                isRunning = false;
+                elapsed += Date.now() - startTime;
+                cancelAnimationFrame(rafId);
+                startBtn.textContent = '시작 ▶';
+                startBtn.classList.remove('stop-mode');
+                lapResetBtn.textContent = '리셋';
+                character.classList.remove('running-anim');
+                character.classList.add('idle-anim');
+                render();
+            }
+        });
+
+        lapResetBtn.addEventListener('click', () => {
+            if (isRunning) {
+                lapCount++;
+                const now = elapsed + (Date.now() - startTime);
+                const lapTime = now - lastLapElapsed;
+                lastLapElapsed = now;
+                const { main, cs } = formatTime(lapTime);
+                const item = document.createElement('div');
+                item.className = 'lap-item';
+                item.innerHTML = `<span class="lap-num">랩 ${pad(lapCount)}</span><span class="lap-time">${main}${cs}</span>`;
+                lapsEl.prepend(item);
+            } else {
+                elapsed = 0; lapCount = 0; lastLapElapsed = 0;
+                lapResetBtn.textContent = '랩';
+                lapsEl.innerHTML = '';
+                render();
+            }
+        });
+
+        render();
+    </script>
+</body>
+</html>
